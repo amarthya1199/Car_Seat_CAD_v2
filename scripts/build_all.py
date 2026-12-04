@@ -10,7 +10,7 @@ import cadquery as cq
 import car_seat as c
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_seat as spring_mod   # spring from the earlier verified Fig 2.1 model
+import build_seat as spring_mod   # rubber spring geometry
 
 FOAM = cq.Color(0.33, 0.42, 0.62)
 FOAM_B = cq.Color(0.36, 0.45, 0.66)

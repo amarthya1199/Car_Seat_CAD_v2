@@ -1,10 +1,10 @@
 """
-Parametric front passenger-car seat for the cushion-comfort FE study
-(rebuild of the 2016 model, dimensioned to published automotive seat guidance).
+Parametric front passenger-car seat: cushion and backrest foams, head restraint, frame,
+recliners and slide tracks.
 
 Units mm. Global axes: X lateral (+X outboard), Y fore-aft (+Y forward), Z up, floor Z = 0.
 
-Package (all relative to the SAE J826 H-point):
+Layout (relative to the SAE J826 H-point):
   * cushion (thigh-line) angle 15 deg; torso/backrest angle 25 deg from vertical
   * H-point 100 mm above the depressed / ~75 mm above the free cushion surface,
     ~120 mm ahead of the free backrest surface
@@ -14,8 +14,7 @@ Package (all relative to the SAE J826 H-point):
     side bolsters end below 288 mm above the H-point
   * lumbar apex 130 mm above the H-point, 20 mm prominence, ~300 mm radius
   * head-restraint top 810 mm above the H-point along the torso line (FMVSS 202a >= 800)
-Study variables kept from the paper: cushion foam thickness 75/85/100 mm in the seating
-zone (normal to the pan) and the composite cushion with 6 rubber springs.
+Cushion thickness (75/85/100 mm) is the foam thickness in the seating zone, normal to the pan.
 """
 import math
 import cadquery as cq
