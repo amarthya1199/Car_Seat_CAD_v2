@@ -95,3 +95,34 @@ if __name__ == "__main__":
     s = make_spring().val()
     cq.exporters.export(s, "spring.step")
     print("spring.step written, volume", round(s.Volume(), 1), "mm3")
+
+
+def spring_leg_fe():
+    """One leg as a single offset profile (sharp bends, no joint fillets)."""
+    t, w = SP_T, SP_STRIP_W
+    xc = SP_W / 2 - t / 2
+    z_top = SP_H_INNER / 2
+    z_kink = z_top - SP_STRAIGHT
+    z_waist = t / 2
+    x_waist = xc - (z_kink - z_waist) / math.tan(math.radians(SP_ANGLE))
+    path = [(xc, z_top + 1.0), (xc, z_kink), (x_waist, z_waist), (x_waist, -z_waist),
+            (xc, -z_kink), (xc, -z_top - 1.0)]
+    prof = cq.Workplane("XZ").polyline(path).offset2D(t / 2, "intersection")
+    leg = prof.extrude(w / 2, both=True)
+    tab = cq.Workplane("XY").box(SP_W_TABS / 2 - (x_waist - t / 2), w, t).translate(
+        (((x_waist - t / 2) + SP_W_TABS / 2) / 2, 0, 0))
+    return leg.union(tab)
+
+
+def make_spring_fe():
+    """FE-simplified spring: solid end discs (no spokes / hub hole) and legs built as single
+    offset profiles. Leg path, width, thickness and tabs are the same as make_spring();
+    the simplification removes small faces that would force a very fine mesh."""
+    R, T = SP_W / 2, SP_PLATE_T
+    top = cq.Workplane("XY").circle(R).extrude(T).translate((0, 0, SP_H_INNER / 2))
+    bot = cq.Workplane("XY").circle(R).extrude(T).translate((0, 0, -SP_H_INNER / 2 - T))
+    leg = spring_leg_fe()
+    s = top.union(bot)
+    for ang in (0, 90, 180, 270):
+        s = s.union(leg.rotate((0, 0, 0), (0, 0, 1), ang))
+    return s

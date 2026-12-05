@@ -58,9 +58,8 @@ def cushion_drop(v):        # waterfall front: drop of the top surface (at T_REF
     return 58.0 * max(0.0, (v - 215.0) / 85.0) ** 2.3
 
 
-CUSHION_STATIONS = [V_REAR + i * 20.0 for i in range(int((V_FRONT - V_REAR) // 20) + 1)]
-if CUSHION_STATIONS[-1] < V_FRONT:
-    CUSHION_STATIONS.append(V_FRONT)
+CUSHION_STATIONS = ([V_REAR + i * 20.0 for i in range(int((240.0 - V_REAR) // 20) + 1)]
+                    + [250.0, 259.0, 267.0, 274.0, 280.0, 285.0, 289.0, 292.5, 295.5, 298.0, V_FRONT])
 SPRING_X = (-100.0, 100.0)
 SPRING_V = (-40.0, 72.0, 184.0)
 
