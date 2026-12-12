@@ -16,9 +16,12 @@ MATERIALS = {
     # SAF 6060 PU foam, 60 kg/m3 - Schrodt, Benderoth & Kuhhorn (2005), mid-point fit, N = 2
     "M1_SAF6060_60kgm3": dict(mu=[0.481e-2, 0.36e-2], alpha=[19.8, 19.8], beta=[0.145e-1, 0.65e-2],
                               source="Schrodt et al. 2005, Tech. Mech. 25(3-4):162-173 (verified)"),
-    # 40 kg/m3 foam from the 2016 working paper - SOURCE NOT VERIFIED
-    "M2_40kgm3_UNVERIFIED": dict(mu=[0.44185e-1, 0.3705e-5], alpha=[21.4556, -6.89], beta=[0.0, 0.0],
-                                 source="2016 working paper table; original source not found"),
+    # Seat-supplier TDI/polyether PU foam, 65 kg/m3, 150 N hardness - Deng et al. (2025), Materials 18(15):3526.
+    # The paper gives no hyperfoam coefficients, so these were fitted here (fit_foam.py) to the mid-point
+    # of the loading/unloading curves digitised from its Fig. 2 (data/deng2025_fig2_digitised.csv);
+    # beta fixed at 0.01 (nu ~ 0.01, no lateral data). RMS error 1.6 %, Hessian positive definite.
+    "M2_Deng2025_65kgm3": dict(mu=[29.446e-3, 3.1876e-5], alpha=[12.895, -3.8323], beta=[0.01, 0.01],
+                               source="fitted to Deng et al. 2025 Fig. 2 mid-point curve (this work)"),
 }
 
 

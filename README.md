@@ -17,11 +17,15 @@ car-seat-cushion-fea/
 │   ├── fe_models.py       # half-symmetry cushion FE models + material check cube
 │   ├── mesh_trial.py      # trial quadratic-tet mesh counts (gmsh)
 │   ├── material_check.py  # foam constants in Ansys form + cube reference values
+│   ├── occupant_models.py # soft-tissue occupant, backrest models, ISO 2439 test piece
+│   ├── digitise_deng_fig2.py # digitises a published compression curve from a rendered PDF page
+│   ├── fit_foam.py        # fits two-term hyperfoam constants to a compression curve
 │   └── seat_postproc.py   # transmissibility, ISO 2631-1 Wk weighting, SEAT value
 ├── fe_ready/              # simplified set for meshing (no trim seams or lever)
 │   ├── step/              # 4 assemblies + parts/
 │   └── iges/              # same, in IGES
 ├── fe_models/             # half-symmetry cushion models sized for a 128K-node limit
+├── data/                  # digitised foam compression curve used by fit_foam.py
 ├── design/                # full-detail set (trim-seam grooves, recliner lever)
 │   ├── step/
 │   └── iges/
@@ -54,10 +58,20 @@ cushion's seating zone; in the analysis it carries a point mass (half of the sea
 | `cushion_half_fullfoam_100mm` | foam, pan, indenter | 30K nodes at 15 mm |
 | `cushion_half_composite_100mm` | foam with pockets, pan, indenter, 3 springs | 110K nodes at 15 mm foam / 4 mm springs |
 | `material_check_cube_50mm` | 50 mm foam cube, 2 rigid platens | — |
+| `cushion_half_fullfoam_75/85/100mm_softtissue` | foam, pan, rigid core, soft-tissue layer | 57K nodes (100 mm; tissue at 10 mm) |
+| `seat_half_fullfoam_75/85/100mm_backrest` | cushion foam, pan, backrest foam, one rigid occupant (buttock-thigh form + back) | 61K nodes (backrest at 15 mm, no curvature refinement) |
+| `seat_half_fullfoam_75/85/100mm_backrest_softtissue` | as above with rigid core + soft-tissue layer | 88K nodes |
+| `seat_half_composite_100mm_backrest` | composite cushion, pan, springs, backrest foam, rigid occupant | about 124K nodes with the backrest at 20 mm |
+| `iso2439_test_quarter_50mm` | quarter of a 380 x 380 x 50 mm foam piece and a 200 mm flat indentor | — |
 | `occupant_indenter_fullwidth_75/85/100mm` | rigid occupant indenter for the full seats in `fe_ready/` | — |
 
 The composite model uses FE-simplified springs (solid end discs, sharp leg bends); leg path, width,
 thickness and tabs match the detailed spring.
+
+Soft-tissue occupant: the outer skin is the rigid indenter shape. Inside it sits a rigid core with two
+rounded prominences 120 mm apart; the layer between is 55 mm deep, 40 mm under each prominence.
+Backrest models: the half backrest foam with a rigid occupant whose back stands 0.6 mm off the foam and
+touches first at the lumbar region.
 
 ## Geometry notes
 
@@ -96,12 +110,13 @@ pip install cadquery
 python scripts/build_all.py .
 ```
 
-This rewrites `design/` and `fe_ready/`. `python scripts/fe_models.py .` rewrites `fe_models/`. To change a dimension (cushion width, angles, bolster height, spring layout and so on), edit the parameters at the top of `scripts/car_seat.py` and run the command again.
+This rewrites `design/` and `fe_ready/`. `python scripts/fe_models.py .` and `python scripts/occupant_models.py .` rewrite `fe_models/`. To change a dimension (cushion width, angles, bolster height, spring layout and so on), edit the parameters at the top of `scripts/car_seat.py` and run the command again.
 
 ## Analysis helpers
 
 ```bash
 python scripts/material_check.py                      # foam constants in Ansys form, cube check values
+python scripts/fit_foam.py data/deng2025_fig2_digitised.csv   # refit foam M2 from the digitised curve
 python scripts/mesh_trial.py fe_models/<model>.step 15 4   # node/element estimate
 python scripts/seat_postproc.py --test                # self-test of the ISO 2631-1 weighting
 python scripts/seat_postproc.py results.csv --base 1000 --out run1
